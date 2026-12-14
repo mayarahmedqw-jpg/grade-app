@@ -1,0 +1,24 @@
+name: Docker Build and Run
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Build image
+        run: docker build -t grade-app .
+
+      - name: Run container
+        run: docker run -d -p 5000:5000 --name grade-container grade-app
+
+      - name: Test app
+        run: |
+          curl --fail --retry 10 --retry-delay 2 --retry-all-errors "http://localhost:5000/?score=90"
+          docker ps
+          docker logs grade-container
